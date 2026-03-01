@@ -128,7 +128,6 @@ ALTER TABLE incidents ADD COLUMN rejection_reason TEXT;
 
 -- 10 down
 ALTER TABLE incidents DROP COLUMN rejection_reason;
-
 -- 11 up
 UPDATE incidents SET project = 'smelt' WHERE project IS NULL OR project = '';
 ALTER TABLE incidents ALTER COLUMN project SET NOT NULL;
@@ -169,3 +168,15 @@ SELECT setval(pg_get_serial_sequence('openqa_jobs', 'id'),
 ALTER SEQUENCE openqa_jobs_id_seq AS INTEGER;
 ALTER TABLE job_remarks ALTER COLUMN openqa_job_id SET DATA TYPE INTEGER;
 ALTER TABLE openqa_jobs ALTER COLUMN id SET DATA TYPE INTEGER;
+
+-- 14 up
+CREATE TABLE IF NOT EXISTS notification_settings (
+  id SERIAL PRIMARY KEY,
+  enabled BOOLEAN DEFAULT TRUE,
+  check_interval_seconds INT DEFAULT 60,
+  last_checked TIMESTAMP WITH TIME ZONE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 14 down
+DROP TABLE IF EXISTS notification_settings;
