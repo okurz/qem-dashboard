@@ -17,7 +17,7 @@ sub add_incident_settings ($self) {
 }
 
 sub add_update_settings ($self) {
-  $self = $self->openapi->valid_input or return;
+  $self = $self->openapi->valid_input or return;    # uncoverable branch true
   my $settings = $self->req->json;
 
   my @incident_ids;
@@ -37,7 +37,7 @@ sub get_incident_settings ($self) {
 }
 
 sub get_update_settings ($self) {
-  $self = $self->openapi->valid_input or return;
+  $self = $self->openapi->valid_input or return;    # uncoverable branch true
   return unless defined(my $incident_id = $self->incident_id($self->_incident_key));
   $self->render(json => $self->settings->get_update_settings($incident_id));
 }
