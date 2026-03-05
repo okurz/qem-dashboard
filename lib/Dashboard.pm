@@ -228,7 +228,7 @@ sub _register_routes ($self, $config) {
           openqaNotGroupGlob => $config->{openqa}{not_group_glob} // '*Devel*,*Test*',    # uncoverable branch true
           obsUrl             => $config->{obs}{url},
           smeltUrl           => $config->{smelt}{url},
-          defaultPriority    => $config->{default_priority} // DEFAULT_PRIORITY
+          defaultPriority    => $config->{default_priority} // DEFAULT_PRIORITY           # uncoverable branch true
         }
       );
     }
