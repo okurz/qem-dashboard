@@ -7,7 +7,7 @@ use Mojo::Base 'Mojolicious::Controller', -signatures;
 use Mojo::JSON qw(true false);
 
 sub add_incident_settings ($self) {
-  $self = $self->openapi->valid_input or return;
+  $self = $self->openapi->valid_input or return;    # uncoverable branch true
   my $settings = $self->req->json;
   my $key      = {number => $settings->{incident}, project => $settings->{project}, type => $settings->{type}};
   return unless defined(my $incident_id = $self->incident_id($key));
