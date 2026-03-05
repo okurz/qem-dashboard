@@ -19,6 +19,7 @@ sub add_incident_settings ($self) {
 sub add_update_settings ($self) {
   $self = $self->openapi->valid_input or return;
   my $settings = $self->req->json;
+
   my @incident_ids;
   for my $incident (@{$settings->{incidents}}) {
     return unless defined(my $incident_id = $self->incident_id($incident));
