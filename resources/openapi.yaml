@@ -35,7 +35,7 @@ x-anchors:
     project_query: &project_query_param
       name: project
       in: query
-      required: true
+      required: false
       description: Project of the incident, incidents are unique by number, project and type
       schema:
         type: string
@@ -43,8 +43,8 @@ x-anchors:
     type_query: &type_query_param
       name: type
       in: query
-      required: true
-      description: Type of the incident, together with number and project it identifies the incident
+      required: false
+      description: Type of the incident, only required if the number exists with several types in the project
       schema:
         type: string
         minLength: 1
@@ -482,8 +482,6 @@ components:
       type: object
       required:
         - incident
-        - project
-        - type
         - version
         - flavor
         - arch
@@ -539,8 +537,6 @@ components:
       type: object
       required:
         - number
-        - project
-        - type
       properties:
         number:
           type: integer

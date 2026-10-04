@@ -249,6 +249,49 @@ subtest 'MCP Tool: get_submission_details (found)' => sub {
   }
   $access_log->(), 'access log caught';
   like $t->tx->res->json('/result/content/0/text'), qr/failed_job/, 'job status in details';
+
+  # Test optional project / backward-compatible lookups
+  stderr_like {
+    mcp_post($t, 'tools/call', {name => 'get_submission_details', arguments => {number => 12345}}, 3)->status_is(200);
+  }
+  $access_log->(), 'access log caught';
+  like $t->tx->res->json('/result/content/0/text'), qr/Incident 12345 Details/, 'found uniquely without project';
+
+  my $mock_incident_ambig = {
+    number      => 12345,
+    project     => 'SUSE:Maintenance:12345-Other',
+    type        => 'smelt',
+    packages    => ['test-pkg-other'],
+    channels    => ['Test'],
+    rr_number   => 6790,
+    inReview    => 1,
+    inReviewQAM => 1,
+    approved    => 0,
+    emu         => 1,
+    isActive    => 1,
+    embargoed   => 0,
+    priority    => 100,
+  };
+  $t->app->incidents->update($mock_incident_ambig);
+
+  stderr_like {
+    mcp_post($t, 'tools/call', {name => 'get_submission_details', arguments => {number => 12345}}, 3)->status_is(200);
+  }
+  $access_log->(), 'access log caught';
+  like $t->tx->res->json('/result/content/0/text'), qr/ambiguous, project is required/,
+    'ambiguity error without project';
+
+  my $mock_incident_ambig_same_proj = {%$mock_incident_ambig, project => 'SUSE:Maintenance:12345', type => 'obs',};
+  $t->app->incidents->update($mock_incident_ambig_same_proj);
+
+  stderr_like {
+    mcp_post($t, 'tools/call',
+      {name => 'get_submission_details', arguments => {number => 12345, project => 'SUSE:Maintenance:12345'}}, 3)
+      ->status_is(200);
+  }
+  $access_log->(), 'access log caught';
+  like $t->tx->res->json('/result/content/0/text'), qr/ambiguous in project SUSE:Maintenance:12345, type is required/,
+    'ambiguity error with project';
 };
 
 subtest 'MCP Tool: get_submission_details (not found)' => sub {
@@ -265,6 +308,13 @@ subtest 'MCP Tool: get_submission_details (not found)' => sub {
       ->status_is(200)
       ->json_is('/result/content/0/text',
       "```\nError: Incident 99999 not found in project SUSE:Maintenance:99999\n```");
+  }
+  $access_log->(), 'access log caught';
+
+  stderr_like {
+    mcp_post($t, 'tools/call', {name => 'get_submission_details', arguments => {number => 99999}}, 3)
+      ->status_is(200)
+      ->json_is('/result/content/0/text', "```\nError: Incident 99999 not found\n```");
   }
   $access_log->(), 'access log caught';
 };

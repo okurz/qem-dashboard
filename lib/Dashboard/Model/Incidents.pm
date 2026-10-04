@@ -140,8 +140,10 @@ sub key_for_id ($self, $id) {
 }
 
 sub ids_for ($self, $key) {
-  return $self->pg->db->query('SELECT id FROM incidents WHERE number = ? AND project = ? AND type = ?',
-    @{$key}{qw(number project type)})->arrays->flatten->to_array;
+  return $self->pg->db->query(
+    'SELECT id FROM incidents WHERE number = ? AND project = COALESCE(?, project) AND type = COALESCE(?, type) ORDER BY id',
+    @{$key}{qw(number project type)}
+  )->arrays->flatten->to_array;
 }
 
 sub name ($self, $inc) {

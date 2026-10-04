@@ -11,14 +11,27 @@ use Mojo::URL;
 sub register ($self, $app, $conf) {
   $app->helper('openqa_url' => sub ($c) { Mojo::URL->new($c->app->config->{openqa}{url}) });
 
-  # Incidents are uniquely identified by (number, project, type); renders an error and returns undef unless an
-  # incident with that exact key exists
+  # Incidents are unique by (number, project, type) but project and type are optional in requests,
+  # renders an error and returns undef unless exactly one incident matches
   $app->helper(
     'incident_id' => sub ($c, $key, %options) {
       my $ids = $c->app->incidents->ids_for($key);
-      return $ids->[0] if @$ids;
+      return $ids->[0] if @$ids == 1;
 
-      $c->render(json => {error => $options{error} // 'Incident not found'}, status => $options{status} // 400);
+      if (@$ids) {
+        my ($number, $project) = @{$key}{qw(number project)};
+        my $msg = "Incident ($number) is ambiguous";
+        if (defined $project && length $project) {
+          $msg .= " in project ($project), type is required";
+        }
+        else {
+          $msg .= ", project is required";
+        }
+        $c->render(json => {error => $msg}, status => 400);
+      }
+      else {
+        $c->render(json => {error => $options{error} // 'Incident not found'}, status => $options{status} // 400);
+      }
       return undef;
     }
   );
