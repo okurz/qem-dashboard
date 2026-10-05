@@ -27,7 +27,8 @@ sub show ($self) {
   my $key = {number => $self->param('incident'), project => $self->param('project'), type => $self->param('type')};
   return unless defined(my $id = $self->incident_id($key, status => 404, error => 'Incident not found'));
 
-  my $incident = $self->incidents->incident_for($key);
+  my $full_key = $self->incidents->key_for_id($id);
+  my $incident = $self->incidents->incident_for($full_key);
   $incident->{channels} = $self->incidents->channels_for_incident($id);
   delete $incident->{id};
   ($incident) = @{_fix_booleans([$incident])};
