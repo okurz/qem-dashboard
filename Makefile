@@ -33,6 +33,15 @@ install-deps-ubuntu: ## Install system dependencies for Ubuntu
 	sudo apt-get update
 	sudo apt-get install -y libmagic-dev ruby-sass gitlint yamllint
 
+OPENSUSE_PACKAGES = postgresql-server postgresql-contrib perl-Mojolicious perl-Mojolicious-Plugin-Webpack \
+  perl-Mojo-Pg perl-Mojo-RabbitMQ-Client perl-Cpanel-JSON-XS perl-JSON-Validator perl-IO-Socket-SSL perl-MCP \
+  perl-Mojolicious-Plugin-OpenAPI perl-YAML-LibYAML perl-Devel-Cover perl-Test-Deep perl-Test-MockModule \
+  perl-Test-Output perl-Test-Warnings nodejs-default npm
+
+.PHONY: install-deps-opensuse
+install-deps-opensuse: ## Install system dependencies for openSUSE
+	sudo zypper in -C $(OPENSUSE_PACKAGES)
+
 .PHONY: install-deps-cpanm
 install-deps-cpanm: ## Install Perl dependencies using cpanm
 	cpanm -n --installdeps --with-feature=coverage .
